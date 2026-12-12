@@ -1,0 +1,18 @@
+Jordan Taylor
+
+SUMMARY
+Backend Engineer experienced with Python, FastAPI, PostgreSQL, Docker, AWS, and pytest.
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, REST APIs, CI/CD, pytest, Redis
+
+EXPERIENCE
+Senior Backend Developer | AlphaCloud Inc | Jan 2021 - Present
+- Built high-volume FastAPI services and PostgreSQL data layers on AWS ECS.
+- Configured Docker builds, GitHub Actions CI/CD, and automated pytest pipelines.
+
+Backend Developer | BetaSoft | Jun 2019 - Dec 2020
+- Developed Python REST APIs and background job queues with Redis.
+
+EDUCATION
+B.S. in Computer Science | State University | Graduated: 2019

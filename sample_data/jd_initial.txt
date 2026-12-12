@@ -1,0 +1,29 @@
+Senior Backend Python & Cloud Engineer
+Domain: Backend Systems & Cloud Infrastructure
+
+About the Role:
+We are hiring a Senior Backend Python & Cloud Engineer to design scalable microservices, data pipelines, and resilient cloud APIs.
+
+Minimum Experience:
+- 4+ years of relevant software engineering experience in backend Python development.
+
+Must-Have Skills:
+- Python
+- FastAPI
+- PostgreSQL
+- Docker
+- AWS
+- REST APIs
+- CI/CD
+- pytest
+
+Nice-to-Have Skills:
+- Kubernetes
+- Redis
+- Terraform
+- Kafka
+- Microservices
+
+Education & Certifications:
+- Bachelor's degree in Computer Science, Software Engineering, or related technical field.
+- AWS Certified Developer or Solutions Architect (preferred).

@@ -1,0 +1,10 @@
+Kevin Brooks
+Email: kevin.brooks@example.com
+
+EXPERIENCE
+Software Engineer | RedRiver Systems | Mar 2021 - Aug 2024
+- Built Python scripts to automate AWS S3 file transfers and queried Postgres tables.
+- Maintained REST endpoints and ran pytest checks locally before code reviews.
+
+EDUCATION
+Computer Science coursework at Community College (degree and graduation year not listed)

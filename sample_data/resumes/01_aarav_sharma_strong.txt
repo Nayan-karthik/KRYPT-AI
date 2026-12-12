@@ -1,0 +1,27 @@
+Aarav Sharma
+Email: aarav.sharma@example.com | Phone: +1-415-555-0142 | Location: San Francisco, CA
+
+SUMMARY
+Senior Backend Engineer with 6 years of production experience building high-throughput Python services on AWS.
+
+TECHNICAL SKILLS
+Languages & Frameworks: Python, FastAPI, SQLAlchemy, pytest
+Databases & Caching: PostgreSQL, Redis
+Cloud & DevOps: AWS (EC2, S3, RDS, ECS), Docker, Kubernetes, Terraform, CI/CD (GitHub Actions)
+Architecture: REST APIs, Microservices, Kafka
+
+WORK EXPERIENCE
+Senior Backend Engineer | CloudScale Payments | Jan 2022 - Present
+- Architected FastAPI microservices serving 25M daily REST API requests with 99.98% uptime on AWS ECS and RDS PostgreSQL.
+- Reduced API p95 latency by 42% by introducing Redis caching and PostgreSQL query optimization.
+- Led Docker containerization, Terraform IaC modules, and automated pytest + GitHub Actions CI/CD pipelines.
+
+Backend Software Engineer | FinGrid Analytics | Jun 2020 - Dec 2021
+- Built event-driven Python ETL microservices consuming Kafka topics and writing to PostgreSQL.
+- Wrote comprehensive pytest integration suites reaching 92% code coverage.
+
+EDUCATION
+B.S. in Computer Science | University of California, Davis | Graduated: 2020 | GPA: 3.8/4.0
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect - Associate

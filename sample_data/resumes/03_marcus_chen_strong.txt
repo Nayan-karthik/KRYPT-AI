@@ -1,0 +1,24 @@
+Marcus Chen
+Email: marcus.chen@example.com | Phone: +1-512-555-0194 | Location: Austin, TX
+
+SUMMARY
+Cloud Backend Engineer with 5 years of experience delivering Python APIs, CI/CD automation, and AWS infrastructure.
+
+SKILLS
+Python, FastAPI, Django, PostgreSQL, Docker, AWS (Lambda, S3, EC2, RDS), REST APIs, CI/CD, pytest, Kafka, Microservices
+
+EXPERIENCE
+Senior Python Engineer | Vertex Logistics AI | Feb 2022 - Present
+- Designed REST APIs using FastAPI backed by PostgreSQL and Kafka event streaming.
+- Deployed containerized Python services via Docker and AWS ECS with Jenkins CI/CD pipelines.
+- Implemented automated pytest test suites cutting production defects by 55%.
+
+Backend Engineer | CoreLedger Tech | Aug 2020 - Jan 2022
+- Built Python microservices and PostgreSQL schemas for financial reconciliation workflows.
+- Integrated AWS S3 archival pipelines and automated CI/CD checks.
+
+EDUCATION
+B.Tech in Computer Science and Engineering | IIT Madras | Graduated: 2020 | GPA: 8.9/10
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect - Associate

@@ -1,0 +1,21 @@
+Monica Alvarez
+Email: monica.alvarez@example.com | Phone: +1-305-555-0155 | Location: Miami, FL
+
+SUMMARY
+Dedicated professional transitioning into software after 6 years in hospitality management and a 12-week Python coding bootcamp.
+
+SKILLS
+Python, Flask, HTML, CSS, SQLite, Customer Service, POS Systems, Staff Scheduling, Inventory Management
+
+EXPERIENCE
+Python Software Engineering Fellow (Bootcamp) | CodeBridge Academy | Jun 2025 - Sep 2025 (4 months)
+- Completed capstone REST API project in Python/Flask with SQLite.
+
+Hotel Operations Manager | Sunset Bay Resort | Jan 2021 - May 2025 (4.4 years)
+- Supervised 35 front-desk and housekeeping staff, managed guest escalations, and coordinated vendor contracts.
+
+Restaurant Shift Supervisor | Oceanfront Grill | Feb 2019 - Dec 2020 (1.9 years)
+- Oversaw dining room operations, cash register reconciliation, and weekly food inventory.
+
+EDUCATION
+B.A. in Hospitality Management | Florida International University | Graduated: 2018
