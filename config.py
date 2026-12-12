@@ -10,8 +10,6 @@ from dotenv import dotenv_values, load_dotenv
 BASE_DIR: Path = Path(__file__).resolve().parent
 ENV_FILE: Path = BASE_DIR / ".env"
 CACHE_DIR: Path = BASE_DIR / ".cache" / "profiles"
-SAMPLE_DATA_DIR: Path = BASE_DIR / "sample_data"
-SAMPLE_RESUMES_DIR: Path = SAMPLE_DATA_DIR / "resumes"
 
 MODEL_NAME: str = "gemini-2.5-flash"
 FALLBACK_MODELS: Tuple[str, ...] = (

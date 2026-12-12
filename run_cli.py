@@ -6,30 +6,12 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
-from config import BASE_DIR, MissingAPIKeyError, SAMPLE_DATA_DIR, SAMPLE_RESUMES_DIR
-from generate_sample_data import generate_all
+from config import BASE_DIR, MissingAPIKeyError
 from models import RankResult
 from parsers import SUPPORTED_EXTENSIONS, ResumeDocument, load_jd_text, load_resume_document
 from pipeline import ScreeningPipeline, ScreeningResult
-
-
-def collect_sample_resumes() -> List[ResumeDocument]:
-    """Load the 15 unique sample resumes (preferring .pdf when both .pdf and .txt exist)."""
-    if not SAMPLE_RESUMES_DIR.exists() or not any(SAMPLE_RESUMES_DIR.iterdir()):
-        generate_all(create_pdfs=True)
-
-    by_stem: Dict[str, Path] = {}
-    for path in sorted(SAMPLE_RESUMES_DIR.iterdir()):
-        if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-            continue
-        stem = path.stem
-        # Prefer .pdf over .txt if both exist so we exercise PDF extraction cleanly
-        if stem not in by_stem or path.suffix.lower() == ".pdf":
-            by_stem[stem] = path
-
-    return [load_resume_document(path) for path in sorted(by_stem.values())]
 
 
 def collect_resumes_from_path(target: Path) -> List[ResumeDocument]:
@@ -147,17 +129,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Multi-Agent Resume Screening & Evaluation CLI"
     )
-    parser.add_argument(
-        "--use-sample",
-        action="store_true",
-        help="Run using generated sample_data/jd_initial.txt and 15 sample resumes.",
-    )
-    parser.add_argument("--jd", type=Path, help="Path to Job Description (.txt/.pdf/.docx).")
-    parser.add_argument("--resumes", type=Path, help="Path to resume file or directory.")
+    parser.add_argument("--jd", type=Path, required=True, help="Path to Job Description (.txt/.pdf/.docx).")
+    parser.add_argument("--resumes", type=Path, required=True, help="Path to resume file or directory.")
     parser.add_argument(
         "--rerank-jd",
         type=Path,
-        help="Optional second JD path to demonstrate cached dynamic reranking & rank deltas.",
+        help="Optional second JD path to run cached dynamic reranking & rank deltas.",
     )
     parser.add_argument(
         "--output-dir",
@@ -168,19 +145,9 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        if args.use_sample or (args.jd is None and args.resumes is None):
-            if not (SAMPLE_DATA_DIR / "jd_initial.txt").exists():
-                generate_all(create_pdfs=True)
-            jd_path = args.jd or (SAMPLE_DATA_DIR / "jd_initial.txt")
-            documents = collect_sample_resumes()
-            rerank_jd_path = args.rerank_jd or (SAMPLE_DATA_DIR / "jd_updated.txt")
-        else:
-            if args.jd is None or args.resumes is None:
-                parser.error("Provide both --jd and --resumes, or pass --use-sample.")
-                return 2
-            jd_path = args.jd
-            documents = collect_resumes_from_path(args.resumes)
-            rerank_jd_path = args.rerank_jd
+        jd_path = args.jd
+        documents = collect_resumes_from_path(args.resumes)
+        rerank_jd_path = args.rerank_jd
 
         pipeline = ScreeningPipeline()
         print(f"Loaded {len(documents)} resumes. Parsing JD from {jd_path}...")

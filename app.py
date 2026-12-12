@@ -6,8 +6,7 @@ import csv
 import io
 import json
 import zipfile
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 import altair as alt
 import pandas as pd
@@ -27,13 +26,10 @@ from analytics import (
 from config import (
     ENV_FILE,
     MissingAPIKeyError,
-    SAMPLE_DATA_DIR,
-    SAMPLE_RESUMES_DIR,
     get_gemini_api_key,
 )
-from generate_sample_data import JD_INITIAL, JD_UPDATED, generate_all
 from models import CategoryWeights, JobRequirements
-from parsers import SUPPORTED_EXTENSIONS, ResumeDocument, load_jd_text, load_resume_document
+from parsers import ResumeDocument, load_jd_text, load_resume_document
 from pipeline import ScreeningPipeline, ScreeningResult
 
 st.set_page_config(
@@ -69,18 +65,6 @@ def _split_csv_items(raw: str) -> List[str]:
             seen.add(clean.lower())
             tokens.append(clean)
     return tokens
-
-
-def _load_sample_resume_documents() -> List[ResumeDocument]:
-    if not SAMPLE_RESUMES_DIR.exists() or not any(SAMPLE_RESUMES_DIR.iterdir()):
-        generate_all(create_pdfs=True)
-    by_stem: Dict[str, Path] = {}
-    for p in sorted(SAMPLE_RESUMES_DIR.iterdir()):
-        if p.suffix.lower() not in SUPPORTED_EXTENSIONS:
-            continue
-        if p.stem not in by_stem or p.suffix.lower() == ".pdf":
-            by_stem[p.stem] = p
-    return [load_resume_document(p) for p in sorted(by_stem.values())]
 
 
 def _build_leaderboard_df(result: ScreeningResult, blind_mode: bool = False) -> pd.DataFrame:
@@ -190,28 +174,16 @@ def _init_session_state() -> None:
     if "pipeline" not in st.session_state:
         st.session_state.pipeline = ScreeningPipeline()
     if "jd_text" not in st.session_state:
-        initial_path = SAMPLE_DATA_DIR / "jd_initial.txt"
-        st.session_state.jd_text = (
-            initial_path.read_text(encoding="utf-8") if initial_path.exists() else JD_INITIAL.strip()
-        )
+        st.session_state.jd_text = ""
     if "jd_req" not in st.session_state:
         st.session_state.jd_req = JobRequirements(
-            job_title="Senior Backend Python & Cloud Engineer",
-            domain="Backend Systems & Cloud Infrastructure",
-            summary="Design scalable Python microservices, data pipelines, and resilient AWS APIs.",
-            must_have_skills=[
-                "Python",
-                "FastAPI",
-                "PostgreSQL",
-                "Docker",
-                "AWS",
-                "REST APIs",
-                "CI/CD",
-                "pytest",
-            ],
-            nice_to_have_skills=["Kubernetes", "Redis", "Terraform", "Kafka", "Microservices"],
-            min_years_relevant_experience=4.0,
-            required_education="Bachelor's degree in Computer Science or related field",
+            job_title="Target Role",
+            domain="General",
+            summary="",
+            must_have_skills=[],
+            nice_to_have_skills=[],
+            min_years_relevant_experience=0.0,
+            required_education=None,
             required_certifications=[],
         )
     if "resume_docs" not in st.session_state:
@@ -327,15 +299,6 @@ with tab1:
 
     with left_col:
         st.subheader("Job Description")
-        b1, b2 = st.columns(2)
-        if b1.button("Load Backend Python JD", use_container_width=True):
-            p = SAMPLE_DATA_DIR / "jd_initial.txt"
-            st.session_state.jd_text = p.read_text(encoding="utf-8") if p.exists() else JD_INITIAL.strip()
-            st.rerun()
-        if b2.button("Load GenAI / K8s JD", use_container_width=True):
-            p = SAMPLE_DATA_DIR / "jd_updated.txt"
-            st.session_state.jd_text = p.read_text(encoding="utf-8") if p.exists() else JD_UPDATED.strip()
-            st.rerun()
 
         jd_upload = st.file_uploader(
             "Upload JD (.txt, .pdf, .docx)",
@@ -355,11 +318,16 @@ with tab1:
             "Job Description Text",
             value=st.session_state.jd_text,
             height=220,
+            placeholder="Paste job description text here or upload a .txt, .pdf, or .docx file above.",
             label_visibility="collapsed",
         )
         st.session_state.jd_text = jd_text_input
 
-        if st.button("Extract Requirements from JD", use_container_width=True):
+        if st.button(
+            "Extract Requirements from JD",
+            use_container_width=True,
+            disabled=not st.session_state.jd_text.strip(),
+        ):
             try:
                 with st.spinner("Extracting requirements..."):
                     extracted_jd = pipeline.parse_jd(st.session_state.jd_text)
@@ -434,8 +402,7 @@ with tab1:
 
     st.divider()
     st.subheader("Resumes")
-    up_col, sample_col = st.columns([1.45, 0.55])
-    uploaded_resumes = up_col.file_uploader(
+    uploaded_resumes = st.file_uploader(
         "Upload Resumes (PDF, DOCX, TXT)",
         type=["pdf", "docx", "txt"],
         accept_multiple_files=True,
@@ -452,10 +419,9 @@ with tab1:
                     st.warning(f"Skipped `{uf.name}`: {exc}")
             st.session_state.resume_docs = loaded_docs
             st.session_state.last_resume_upload_sig = upload_sig
-
-    if sample_col.button("Load 15 Sample Resumes", use_container_width=True):
-        st.session_state.resume_docs = _load_sample_resume_documents()
-        st.toast(f"Loaded {len(st.session_state.resume_docs)} sample resumes.")
+    elif st.session_state.last_resume_upload_sig is not None:
+        st.session_state.resume_docs = []
+        st.session_state.last_resume_upload_sig = None
 
     docs: List[ResumeDocument] = st.session_state.resume_docs
     if docs:
@@ -463,11 +429,26 @@ with tab1:
         uncached_count = len(docs) - cached_count
         st.caption(f"{len(docs)} resume(s) ready · {cached_count} cached · {uncached_count} new")
     else:
-        st.caption("Upload PDF, DOCX, or TXT resumes, or load the 15 sample resumes.")
+        st.caption("Upload PDF, DOCX, or TXT resumes to begin screening.")
 
-    if st.button("Run Screening", type="primary", use_container_width=True, disabled=not docs):
+    has_jd_criteria = bool(
+        st.session_state.jd_req.must_have_skills
+        or st.session_state.jd_req.nice_to_have_skills
+        or st.session_state.jd_req.summary.strip()
+    )
+    has_jd_text = bool(st.session_state.jd_text.strip())
+    can_run_screening = bool(docs) and (has_jd_criteria or has_jd_text)
+
+    if st.button("Run Screening", type="primary", use_container_width=True, disabled=not can_run_screening):
         progress_bar = st.progress(0.0, text="Starting pipeline...")
         try:
+            if not has_jd_criteria and has_jd_text:
+                progress_bar.progress(0.05, text="Extracting requirements from Job Description...")
+                extracted_jd = pipeline.parse_jd(st.session_state.jd_text)
+                extracted_jd.weights = st.session_state.jd_req.weights
+                st.session_state.jd_req = extracted_jd
+                _sync_rerank_widget_keys(extracted_jd)
+
             prev_ranks = (
                 st.session_state.screening_result.rank_map()
                 if st.session_state.screening_result is not None
@@ -498,33 +479,6 @@ with tab2:
         st.info("Run screening in **Upload & Screen** to view the leaderboard.")
     else:
         with st.expander("Tune Requirements & Rerank", expanded=False):
-            p1, p2 = st.columns(2)
-            if p1.button("Preset: GenAI / RAG + Kubernetes", use_container_width=True):
-                path = SAMPLE_DATA_DIR / "jd_updated.txt"
-                txt = path.read_text(encoding="utf-8") if path.exists() else JD_UPDATED.strip()
-                try:
-                    with st.spinner("Parsing preset JD..."):
-                        parsed = pipeline.parse_jd(txt)
-                        parsed.weights = st.session_state.jd_req.weights
-                        st.session_state.jd_req = parsed
-                        _sync_rerank_widget_keys(parsed)
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Failed to parse preset JD: {exc}")
-
-            if p2.button("Preset: Backend Python & Cloud", use_container_width=True):
-                path = SAMPLE_DATA_DIR / "jd_initial.txt"
-                txt = path.read_text(encoding="utf-8") if path.exists() else JD_INITIAL.strip()
-                try:
-                    with st.spinner("Parsing preset JD..."):
-                        parsed = pipeline.parse_jd(txt)
-                        parsed.weights = CategoryWeights()
-                        st.session_state.jd_req = parsed
-                        _sync_rerank_widget_keys(parsed)
-                    st.rerun()
-                except Exception as exc:
-                    st.error(f"Failed to parse preset JD: {exc}")
-
             cur_jd: JobRequirements = st.session_state.jd_req
             s1, s2 = st.columns(2)
             sim_title = s1.text_input("Role Title", value=cur_jd.job_title, key="sim_title")

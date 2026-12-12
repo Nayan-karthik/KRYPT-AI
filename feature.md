@@ -13,11 +13,11 @@
 - **Exclusive `.env` Auth:** Reads `GEMINI_API_KEY` solely from `.env` via `python-dotenv`.
 
 ## SaaS Dashboard & Analytics
-- **Live Reranker (Tab 2):** Preset JD shifts, requirement edits, and instant 0-API-call weight recalculation.
+- **Live Reranker (Tab 2):** Requirement edits and instant 0-API-call weight recalculation.
 - **Blind Screening Mode:** One-click PII redaction across leaderboard, analytics, and reports.
 - **Score Explainability:** Weighted category attribution & penalty breakdown chart.
 - **Authenticity & Timeline Audit:** Keyword-stuffing detector, role overlap check, gap detector, career timeline.
 - **What-If Skill Simulator:** Marginal and multi-skill Fit %, Tier, and Rank uplift preview.
 - **On-Demand Email Drafter:** Grounded outreach, feedback, or rejection drafts (1 API call on click).
 - **Decision Analytics (Tab 4):** 2D Talent Quadrant, Tenure Inflation Audit, Skill Heatmap, Complementary Pair Finder, Head-to-Head Arena.
-- **Exports & CLI:** CSV, JSON, ZIP report bundles, 15-resume benchmark generator, and CLI runner.
+- **Exports & CLI:** CSV, JSON, ZIP report bundles, and CLI runner.

@@ -71,17 +71,6 @@ Edit `.env` and set your key:
 GEMINI_API_KEY=your_actual_gemini_api_key
 ```
 
-### 3. Generate the 15-Resume Sample Benchmark Dataset
-
-```bash
-python generate_sample_data.py
-```
-
-This creates:
-- `sample_data/jd_initial.txt` (Senior Backend Python & Cloud Engineer)
-- `sample_data/jd_updated.txt` (Staff GenAI / RAG & Kubernetes Platform Engineer)
-- `sample_data/resumes/` with **15 diverse resumes** (`.txt` and `.pdf`): 3 Strong-fit, 4 Moderate-fit (with synonyms & GenAI/K8s specialists), 3 Missing-information, 3 Heavy-irrelevant-experience, and 2 Mismatch resumes.
-
 ---
 
 ## Running the System
@@ -93,20 +82,14 @@ streamlit run app.py
 ```
 
 The UI provides 4 streamlined tabs plus a **Blind Screening Mode** toggle in the sidebar:
-1. **Upload & Screen:** Paste/upload a JD, extract structured requirements with Gemini (plus optional collapsed pre-run overrides), upload resumes or click **Load 15 Sample Resumes**, and run screening.
+1. **Upload & Screen:** Paste/upload a JD, extract structured requirements with Gemini (plus optional collapsed pre-run overrides), upload your resumes (`.pdf`, `.docx`, `.txt`), and run screening.
 2. **Ranked Leaderboard & Live Reranker:** Interactive ranking table with Rank, Rank Delta (`Δ`), Fit % score, Skill Recall/Precision, Missing Info Flags, Tier badges, CSV/JSON export, and an integrated **Tune Requirements / Weights & Rerank** drawer (supporting both full cached Agent 2+3+4 reranking and **Instant Weight Recalculate** in `0` API calls) with live Before vs. After Rank Delta comparison.
 3. **Individual Evaluation Reports:** Deterministic **Score Explainability Waterfall**, **Resume Authenticity & Career Timeline Audit** (keyword-stuffing/unsubstantiated skills detector, role overlap & gap flags), **What-If Missing Skill Sensitivity Simulator**, **On-Demand Feedback/Outreach Email Drafter** (`1` API call on click), side-by-side extracted `CandidateProfile` JSON vs. Agent 4 Markdown evaluation report, and one-click ZIP download of all reports.
 4. **Decision Analytics & Head-to-Head:** Interactive **2D Candidate Talent Quadrant**, **Tenure Inflation Guardrail Audit** (verified relevant vs. filtered non-domain years), **Candidate × Skill Coverage Heatmap** (Exact vs. Synonym vs. Missing), **Complementary Pair Finder**, and a **Head-to-Head Comparison Arena**.
 
 ### Option B: CLI Runner
 
-Run end-to-end screening + cached dynamic reranking demo on the 15 sample resumes:
-
-```bash
-python run_cli.py --use-sample
-```
-
-Or run on custom inputs:
+Run end-to-end screening on your own Job Description and resumes:
 
 ```bash
 python run_cli.py --jd path/to/jd.txt --resumes path/to/resumes_folder --rerank-jd path/to/new_jd.txt --output-dir outputs

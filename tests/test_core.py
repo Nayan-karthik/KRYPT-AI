@@ -88,16 +88,17 @@ class TestConfigAndParsers(unittest.TestCase):
         self.assertIn("Alex Mercer", extracted_docx)
         self.assertIn("FastAPI", extracted_docx)
 
-        # PDF round-trip via sample generator
-        from generate_sample_data import generate_all
-        from config import SAMPLE_RESUMES_DIR
+        # PDF round-trip via in-memory PyMuPDF document
+        import fitz
 
-        summary = generate_all(create_pdfs=True)
-        self.assertEqual(summary["txt_count"], 15)
-        self.assertEqual(summary["pdf_count"], 15)
-        pdf_sample = SAMPLE_RESUMES_DIR / "01_aarav_sharma_strong.pdf"
-        extracted_pdf = extract_text_from_bytes(pdf_sample.name, pdf_sample.read_bytes())
-        self.assertIn("Aarav Sharma", extracted_pdf)
+        pdf_doc = fitz.open()
+        page = pdf_doc.new_page()
+        page.insert_text((72, 72), "Alex Mercer\nSkills: Python, PostgreSQL, Docker")
+        pdf_bytes = pdf_doc.tobytes()
+        pdf_doc.close()
+
+        extracted_pdf = extract_text_from_bytes("alex.pdf", pdf_bytes)
+        self.assertIn("Alex Mercer", extracted_pdf)
         self.assertIn("PostgreSQL", extracted_pdf)
 
 
@@ -632,11 +633,13 @@ class TestStreamlitUI(unittest.TestCase):
     def test_app_renders_empty_and_populated_states(self) -> None:
         from streamlit.testing.v1 import AppTest
 
-        # 1. Empty initial state
+        # 1. Empty initial state (no sample data preloaded)
         at = AppTest.from_file("app.py", default_timeout=15)
         at.run()
         self.assertEqual(len(at.exception), 0, f"Initial render exceptions: {at.exception}")
         self.assertEqual(len(at.tabs), 4)
+        self.assertEqual(at.session_state["jd_text"], "")
+        self.assertEqual(at.session_state["resume_docs"], [])
 
         # 2. Populated state across all 4 tabs (Leaderboard, Reports, Analytics)
         jd = JobRequirements(
